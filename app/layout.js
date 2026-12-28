@@ -10,7 +10,7 @@ export default function RootLayout({ children }) {
       <body style={{ margin: 0 }}>
         {children}
         <p style={{ margin: 0, padding: "24px 16px", textAlign: "center", font: "14px system-ui, sans-serif" }}>
-          Made by <a href="https://benkite.au/#tinkering" style={{ color: "inherit" }}>Ben Kite</a>
+          Made by <a href="https://benkite.co/#tinkering" style={{ color: "inherit" }}>Ben Kite</a>
         </p>
       </body>
     </html>
