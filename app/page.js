@@ -12,7 +12,6 @@ import {
   placeOnJourney,
   postureDirection,
 } from "../lib/diagnostic";
-import { buildPrompt } from "../lib/prompt";
 import {
   FontLink,
   Eyebrow,
@@ -111,12 +110,11 @@ export default function Page() {
     setLoading(true);
     setError(null);
     setStep("read");
-    const { system, user } = buildPrompt({ answers, stories, extraContext, otherText, orgName, candid });
     try {
       const res = await fetch("/api/read", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ system, user }),
+        body: JSON.stringify({ answers, stories, extraContext, otherText, orgName, candid }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Read failed");

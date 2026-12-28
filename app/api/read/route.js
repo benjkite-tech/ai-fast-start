@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { buildPrompt } from "../../../lib/prompt";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,15 @@ function rateLimited(ip) {
   return rec.count > REQS;
 }
 
+// Only this tool's own pages may call this endpoint. A script can fake the header,
+// so this stops other websites, not a determined person. The limits below cap the cost.
+function sameSite(req) {
+  try { return new URL(req.headers.get("origin")).host === req.headers.get("host"); } catch { return false; }
+}
+
 export async function POST(req) {
+  if (!sameSite(req)) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip") ||
@@ -42,16 +51,17 @@ export async function POST(req) {
     );
   }
 
-  let payload;
+  // The browser sends answers only. The instructions to the model are written here.
+  let system, user;
   try {
-    payload = await req.json();
+    const raw = await req.text();
+    if (raw.length > 20000) {
+      return NextResponse.json({ error: "That's a lot of text. Trim it and try again." }, { status: 413 });
+    }
+    const { answers, stories, extraContext, otherText, orgName, candid } = JSON.parse(raw);
+    ({ system, user } = buildPrompt({ answers, stories, extraContext, otherText, orgName, candid }));
   } catch {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
-  }
-
-  const { system, user } = payload || {};
-  if (!system || !user) {
-    return NextResponse.json({ error: "Missing prompt." }, { status: 400 });
   }
 
   try {
@@ -71,9 +81,9 @@ export async function POST(req) {
     });
 
     if (!r.ok) {
-      const detail = await r.text();
+      console.error("read_failed", r.status, (await r.text()).slice(0, 300));
       return NextResponse.json(
-        { error: "The model call failed.", detail: detail.slice(0, 300) },
+        { error: "The model call failed." },
         { status: 502 }
       );
     }
