@@ -2,7 +2,7 @@
   "name": "yite-ai-fast-start-diagnostic",
   "version": "1.0.0",
   "private": true,
-  "description": "AI Fast Start Phase 0 diagnostic — a baseline read on where a business sits with AI. By Yite Labs.",
+  "description": "AI Fast Start Phase 0 diagnostic — a baseline read on where a business sits with AI. By Ben Kite.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
