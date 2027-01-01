@@ -111,7 +111,7 @@ export default function Page() {
     setError(null);
     setStep("read");
     try {
-      const res = await fetch("/api/read", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/api/read`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers, stories, extraContext, otherText, orgName, candid }),

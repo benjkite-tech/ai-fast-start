@@ -24,8 +24,14 @@ function rateLimited(ip) {
 
 // Only this tool's own pages may call this endpoint. A script can fake the header,
 // so this stops other websites, not a determined person. The limits below cap the cost.
+// benkite.co serves this tool under /tinkering by proxying to this deployment,
+// so pages there count as this tool's own pages too.
+const HOME_HOSTS = ["benkite.co", "www.benkite.co"];
 function sameSite(req) {
-  try { return new URL(req.headers.get("origin")).host === req.headers.get("host"); } catch { return false; }
+  try {
+    const from = new URL(req.headers.get("origin")).host;
+    return from === req.headers.get("host") || HOME_HOSTS.includes(from);
+  } catch { return false; }
 }
 
 export async function POST(req) {
