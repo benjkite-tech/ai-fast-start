@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ai-fast-start.vercel.app"
+        }
+      ],
+      "destination": "https://benkite.co/tinkering/ai-fast-start",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!tinkering/ai-fast-start(?:/|$)).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "ai-fast-start.vercel.app"
+        }
+      ],
+      "destination": "https://benkite.co/tinkering/ai-fast-start/:path",
+      "permanent": false
+    }
+  ]
+}
