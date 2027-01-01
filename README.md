@@ -24,7 +24,7 @@ The key is only ever read on the server (`process.env.ANTHROPIC_API_KEY`). It is
 
 ## What costs money
 
-Each completed read is one Claude (Sonnet) call, roughly 1.2k output tokens. The link is open, so there's a simple per-IP rate limit in `app/api/read/route.js` (6 reads per hour per IP) to stop anyone running up a bill. Raise, lower, or replace it with Upstash/Redis if you need something sturdier.
+Each completed read is one Claude Sonnet 5.6 call, capped at 4k output tokens including its thinking. The link is open, so there's a simple per-IP rate limit in `app/api/read/route.js` (6 reads per hour per IP) to stop anyone running up a bill. Raise, lower, or replace it with Upstash/Redis if you need something sturdier.
 
 ## Tuning the questions
 
