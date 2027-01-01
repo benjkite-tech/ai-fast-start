@@ -77,10 +77,17 @@ export async function POST(req) {
         "Content-Type": "application/json",
         "x-api-key": key,
         "anthropic-version": "2023-06-01",
+        // Lets Anthropic retry a declined request on an earlier Sonnet in the same call.
+        "anthropic-beta": "server-side-fallback-2026-07-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-6",
-        max_tokens: 1200,
+        model: "claude-sonnet-5-6",
+        // The read is under 280 words. Sonnet 5.6 always thinks first and that
+        // thinking counts here, so this leaves room for both. Worst case 4000 tokens.
+        max_tokens: 4000,
+        // Medium is Sonnet 5.6's default; set it so a change in defaults can't move it.
+        output_config: { effort: "medium" },
+        fallbacks: "default",
         system,
         messages: [{ role: "user", content: user }],
       }),
@@ -95,6 +102,12 @@ export async function POST(req) {
     }
 
     const data = await r.json();
+    if (data.stop_reason === "refusal") {
+      return NextResponse.json(
+        { error: "The model declined this one. Try rewording your answers." },
+        { status: 502 }
+      );
+    }
     const text = (data.content || [])
       .filter((b) => b.type === "text")
       .map((b) => b.text)
